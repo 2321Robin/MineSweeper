@@ -116,7 +116,7 @@ function App() {
 
   return (
     <main className="min-h-screen bg-gradient-to-br from-slate-100 via-slate-50 to-blue-50">
-      <div className="mx-auto flex max-w-6xl flex-col gap-8 px-6 py-10">
+      <div className="mx-auto flex max-w-screen-2xl flex-col gap-8 px-6 py-10">
         <GameHeader
           status={game.status}
           minesLeft={minesLeft}
@@ -127,20 +127,22 @@ function App() {
         />
 
         <div
-          className="mx-auto inline-flex w-fit overflow-auto rounded-2xl border border-slate-200 bg-white/70 p-3 shadow-md outline-none backdrop-blur"
+          className="mx-auto flex max-w-full justify-center overflow-auto rounded-2xl border border-slate-200 bg-white/70 p-3 shadow-md outline-none backdrop-blur"
           tabIndex={0}
           onKeyDown={handleKeyDown}
           aria-label="扫雷网格，使用箭头移动，空格/回车翻开，F 标旗"
         >
-          <GameBoard
-            grid={game.grid}
-            status={game.status}
-            onReveal={handleReveal}
-            onToggleMark={handleMark}
-            onChord={handleChord}
-            focused={focused}
-            onFocusChange={setFocused}
-          />
+          <div className="inline-flex w-fit">
+            <GameBoard
+              grid={game.grid}
+              status={game.status}
+              onReveal={handleReveal}
+              onToggleMark={handleMark}
+              onChord={handleChord}
+              focused={focused}
+              onFocusChange={setFocused}
+            />
+          </div>
         </div>
 
         {(game.status === 'won' || game.status === 'lost') && (
