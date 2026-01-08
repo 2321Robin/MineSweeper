@@ -97,6 +97,32 @@ export function revealCell(
   }
 }
 
+export function chordReveal(state: GameState, coord: Coords, rng: RNG = Math.random): GameState {
+  if (!inBounds(coord, state.config)) return state
+  if (state.status === 'lost' || state.status === 'won') return state
+  if (!state.minesLaid) return state
+
+  const cell = state.grid[coord.row][coord.col]
+  if (!cell.isRevealed || cell.isMine) return state
+
+  const neighbors = getNeighbors(coord, state.config.rows, state.config.cols)
+  const flaggedCount = neighbors.reduce((count, { row, col }) => {
+    return count + (state.grid[row][col].mark === 'flag' ? 1 : 0)
+  }, 0)
+
+  if (flaggedCount !== cell.adjacentMines) return state
+
+  let next = state
+  for (const neighbor of neighbors) {
+    if (next.status === 'lost' || next.status === 'won') break
+    const target = next.grid[neighbor.row][neighbor.col]
+    if (target.isRevealed || target.mark === 'flag') continue
+    next = revealCell(next, neighbor, rng)
+  }
+
+  return next
+}
+
 export function toggleMark(state: GameState, coord: Coords): GameState {
   if (!inBounds(coord, state.config)) return state
 

@@ -29,10 +29,10 @@ export function GameHeader({
   return (
     <header className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
       <div className="space-y-1">
-        <p className="text-sm font-semibold uppercase tracking-wide text-slate-500">阶段 2</p>
-        <h1 className="text-2xl font-bold text-slate-900">扫雷基础 UI 与交互</h1>
+        <p className="text-sm font-semibold uppercase tracking-wide text-slate-500">阶段 3</p>
+        <h1 className="text-2xl font-bold text-slate-900">扫雷高级交互与可访问性</h1>
         <p className="text-sm text-slate-600">
-          左键翻开，右键标记；可切换难度并重置；计时与剩余雷数实时更新。
+          支持快速展开、键盘操作、长按标记及状态提示，继续迭代更佳体验。
         </p>
       </div>
 

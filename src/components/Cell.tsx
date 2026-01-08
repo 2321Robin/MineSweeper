@@ -1,3 +1,4 @@
+import { useRef } from 'react'
 import type { CellState, GameStatus } from '../types'
 
 const numberColor: Record<number, string> = {
@@ -14,13 +15,18 @@ const numberColor: Record<number, string> = {
 export type CellProps = {
   cell: CellState
   status: GameStatus
+  isFocused: boolean
   onReveal: () => void
   onToggleMark: () => void
+  onChord: () => void
+  onFocusCell: () => void
 }
 
-export function Cell({ cell, status, onReveal, onToggleMark }: CellProps) {
+export function Cell({ cell, status, isFocused, onReveal, onToggleMark, onChord, onFocusCell }: CellProps) {
   const isDisabled = status === 'lost' || status === 'won'
   const content = getContent(cell)
+  const longPressTimer = useRef<number | null>(null)
+  const longPressTriggered = useRef(false)
 
   const baseClasses = [
     'h-10 w-10 select-none text-sm font-semibold border border-slate-300 flex items-center justify-center transition-colors',
@@ -40,12 +46,43 @@ export function Cell({ cell, status, onReveal, onToggleMark }: CellProps) {
         ...(cell.isRevealed ? revealedClasses : hiddenClasses),
         colorClass,
         isDisabled ? 'cursor-not-allowed opacity-80' : 'cursor-pointer',
+        isFocused ? 'ring-2 ring-blue-500 ring-offset-1' : '',
       ].join(' ')}
-      onClick={onReveal}
+      onClick={() => {
+        if (longPressTriggered.current) return
+        onReveal()
+      }}
       onContextMenu={(e) => {
         e.preventDefault()
         onToggleMark()
       }}
+      onDoubleClick={(e) => {
+        e.preventDefault()
+        onChord()
+      }}
+      onPointerDown={(e) => {
+        if (e.button !== 0) return
+        onFocusCell()
+        longPressTriggered.current = false
+        if (longPressTimer.current) {
+          window.clearTimeout(longPressTimer.current)
+        }
+        longPressTimer.current = window.setTimeout(() => {
+          onToggleMark()
+          longPressTriggered.current = true
+        }, 320)
+      }}
+      onPointerUp={(e) => {
+        if (e.button !== 0) return
+        if (longPressTimer.current) window.clearTimeout(longPressTimer.current)
+        if (!longPressTriggered.current) {
+          onReveal()
+        }
+      }}
+      onPointerLeave={() => {
+        if (longPressTimer.current) window.clearTimeout(longPressTimer.current)
+      }}
+      onFocus={onFocusCell}
       disabled={isDisabled}
       aria-label={cell.isRevealed ? `cell revealed ${cell.adjacentMines} neighbors` : 'cell hidden'}
     >

@@ -7,6 +7,7 @@ import {
   recountAdjacentMines,
   revealCell,
   toggleMark,
+  chordReveal,
 } from '../gameLogic'
 import type { GameState } from '../types'
 
@@ -89,5 +90,31 @@ describe('gameLogic', () => {
     const cleared = toggleMark(questioned, { row: 0, col: 0 })
     expect(cleared.grid[0][0].mark).toBe('none')
     expect(cleared.flaggedCount).toBe(0)
+  })
+
+  it('performs chord reveal when flags match adjacency', () => {
+    const base = createEmptyGrid(3, 3)
+    base[0][0].isMine = true
+    base[2][2].isMine = true
+    const counted = recountAdjacentMines(base)
+
+    let state: GameState = {
+      grid: counted,
+      config: { rows: 3, cols: 3, mines: 2, firstClickSafe: false },
+      status: 'in-progress',
+      minesLaid: true,
+      revealedCount: 0,
+      flaggedCount: 0,
+    }
+
+    // reveal center then flag two mines
+    state = revealCell(state, { row: 1, col: 1 })
+    state = toggleMark(state, { row: 0, col: 0 })
+    state = toggleMark(state, { row: 2, col: 2 })
+
+    const afterChord = chordReveal(state, { row: 1, col: 1 })
+
+    expect(afterChord.grid.flat().filter((c) => c.isRevealed).length).toBe(7)
+    expect(afterChord.status).toBe('won')
   })
 })

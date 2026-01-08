@@ -1,4 +1,4 @@
-import type { CellState, GameStatus } from '../types'
+import type { CellState, Coords, GameStatus } from '../types'
 import { Cell } from './Cell'
 
 export type GameBoardProps = {
@@ -6,9 +6,20 @@ export type GameBoardProps = {
   status: GameStatus
   onReveal: (row: number, col: number) => void
   onToggleMark: (row: number, col: number) => void
+  onChord: (row: number, col: number) => void
+  focused: Coords
+  onFocusChange: (coords: Coords) => void
 }
 
-export function GameBoard({ grid, status, onReveal, onToggleMark }: GameBoardProps) {
+export function GameBoard({
+  grid,
+  status,
+  onReveal,
+  onToggleMark,
+  onChord,
+  focused,
+  onFocusChange,
+}: GameBoardProps) {
   const rows = grid.length
   const cols = grid[0]?.length ?? 0
 
@@ -27,8 +38,11 @@ export function GameBoard({ grid, status, onReveal, onToggleMark }: GameBoardPro
             key={`${cell.row}-${cell.col}`}
             cell={cell}
             status={status}
+            isFocused={focused.row === rowIndex && focused.col === cell.col}
             onReveal={() => onReveal(rowIndex, cell.col)}
             onToggleMark={() => onToggleMark(rowIndex, cell.col)}
+            onChord={() => onChord(rowIndex, cell.col)}
+            onFocusCell={() => onFocusChange({ row: rowIndex, col: cell.col })}
           />
         )),
       )}
