@@ -20,11 +20,16 @@ export type CellProps = {
   onToggleMark: () => void
   onChord: () => void
   onFocusCell: () => void
+  revealDelayMs?: number
+  lossCascade?: boolean
+  forceContentReveal?: boolean
 }
 
-function CellComponent({ cell, status, isFocused, onReveal, onToggleMark, onChord, onFocusCell }: CellProps) {
+function CellComponent({ cell, status, isFocused, onReveal, onToggleMark, onChord, onFocusCell, revealDelayMs, lossCascade, forceContentReveal }: CellProps) {
   const isDisabled = status === 'lost' || status === 'won'
-  const content = renderContent(cell)
+  const shouldRevealContent = cell.isRevealed || forceContentReveal
+  const showContent = shouldRevealContent || cell.mark !== 'none'
+  const content = showContent ? renderContent(cell, shouldRevealContent) : null
   const longPressTimer = useRef<number | null>(null)
   const longPressTriggered = useRef(false)
 
@@ -44,10 +49,19 @@ function CellComponent({ cell, status, isFocused, onReveal, onToggleMark, onChor
       className={[
         ...baseClasses,
         ...(cell.isRevealed ? revealedClasses : hiddenClasses),
+        lossCascade ? 'loss-bg-cascade' : '',
         colorClass,
         isDisabled ? 'cursor-not-allowed opacity-80' : 'cursor-pointer',
         isFocused ? 'ring-2 ring-blue-500 ring-offset-1' : '',
       ].join(' ')}
+      style={
+        lossCascade && revealDelayMs !== undefined
+          ? {
+              '--loss-delay': `${revealDelayMs}ms`,
+              '--loss-duration': '520ms',
+            } satisfies Record<string, string>
+          : undefined
+      }
       onClick={() => {
         if (longPressTriggered.current) return
         onReveal()
@@ -83,15 +97,15 @@ function CellComponent({ cell, status, isFocused, onReveal, onToggleMark, onChor
       disabled={isDisabled}
       aria-label={cell.isRevealed ? `cell revealed ${cell.adjacentMines} neighbors` : 'cell hidden'}
     >
-      {content}
+      {content ? <span className={lossCascade ? 'loss-cascade-content' : ''}>{content}</span> : null}
     </button>
   )
 }
 
 export const Cell = memo(CellComponent)
 
-function renderContent(cell: CellState): ReactNode {
-  if (!cell.isRevealed) {
+function renderContent(cell: CellState, forceReveal = false): ReactNode {
+  if (!cell.isRevealed && !forceReveal) {
     if (cell.mark === 'flag') return <span className="text-lg">🚩</span>
     if (cell.mark === 'question') return <span className="text-base text-slate-600">?</span>
     return null

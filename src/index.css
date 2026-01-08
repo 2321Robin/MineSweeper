@@ -28,6 +28,67 @@ body {
     animation: cell-pop 140ms ease-out;
   }
 
+  .loss-cascade {
+    animation-name: cell-loss-reveal;
+    animation-timing-function: ease-out;
+    animation-fill-mode: both;
+    animation-duration: var(--loss-duration, 520ms);
+    animation-delay: var(--loss-delay, 0ms);
+  }
+
+  .loss-bg-cascade {
+    animation-name: cell-loss-bg;
+    animation-timing-function: ease-out;
+    animation-fill-mode: both;
+    animation-duration: var(--loss-duration, 520ms);
+    animation-delay: var(--loss-delay, 0ms);
+  }
+
+  .loss-cascade-content {
+    animation-name: cell-loss-content;
+    animation-timing-function: ease-out;
+    animation-fill-mode: both;
+    animation-duration: var(--loss-duration, 520ms);
+    animation-delay: var(--loss-delay, 0ms);
+  }
+
+  @keyframes cell-loss-reveal {
+    0% {
+      opacity: 0;
+      transform: scale(0.85);
+    }
+    60% {
+      opacity: 1;
+      transform: scale(1.02);
+    }
+    100% {
+      opacity: 1;
+      transform: scale(1);
+    }
+  }
+
+  @keyframes cell-loss-bg {
+    0% {
+      background: linear-gradient(135deg, #e2e8f0 0%, #cbd5e1 100%);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5);
+    }
+    100% {
+      background: #f8fafc;
+      box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.04);
+    }
+  }
+
+  @keyframes cell-loss-content {
+    0% {
+      opacity: 0;
+      transform: scale(0.85);
+    }
+    100% {
+      opacity: 1;
+      transform: scale(1);
+    }
+  }
+
   @keyframes cell-pop {
     0% {
       transform: scale(0.92);

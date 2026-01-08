@@ -22,11 +22,13 @@ export function GameBoard({
 }: GameBoardProps) {
   const rows = grid.length
   const cols = grid[0]?.length ?? 0
+  const isLoss = status === 'lost'
 
   if (rows === 0 || cols === 0) {
     return <div className="text-sm text-slate-500">网格未初始化</div>
   }
 
+  const delayStep = 200 // ms per diagonal step for loss cascade
   return (
     <div
       className="grid w-max gap-1 rounded-2xl border border-slate-200 bg-gradient-to-br from-white via-slate-50 to-slate-100 p-3 shadow-md"
@@ -43,6 +45,9 @@ export function GameBoard({
             onToggleMark={() => onToggleMark(rowIndex, cell.col)}
             onChord={() => onChord(rowIndex, cell.col)}
             onFocusCell={() => onFocusChange({ row: rowIndex, col: cell.col })}
+            revealDelayMs={isLoss && !cell.isRevealed ? (rowIndex + cell.col) * delayStep : undefined}
+            lossCascade={isLoss && !cell.isRevealed}
+            forceContentReveal={isLoss}
           />
         )),
       )}
