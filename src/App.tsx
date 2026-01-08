@@ -127,7 +127,7 @@ function App() {
         />
 
         <div
-          className="rounded-2xl border border-slate-200 bg-white/70 p-3 shadow-md outline-none backdrop-blur"
+          className="mx-auto inline-flex w-fit overflow-auto rounded-2xl border border-slate-200 bg-white/70 p-3 shadow-md outline-none backdrop-blur"
           tabIndex={0}
           onKeyDown={handleKeyDown}
           aria-label="扫雷网格，使用箭头移动，空格/回车翻开，F 标旗"
