@@ -29,10 +29,10 @@ export function GameHeader({
   return (
     <header className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
       <div className="space-y-1">
-        <p className="text-sm font-semibold uppercase tracking-wide text-slate-500">阶段 4</p>
-        <h1 className="text-2xl font-bold text-slate-900">扫雷视觉与动效打磨</h1>
+        <p className="text-sm font-semibold uppercase tracking-wide text-slate-500">阶段 4 · 视觉 / 动效</p>
+        <h1 className="text-2xl font-bold text-slate-900">扫雷视觉与动效精修</h1>
         <p className="text-sm text-slate-600">
-          渐变面板、旗雷图标、翻开动效与状态反馈，提升可读性与质感。
+          渐变面板、旗雷图标、翻开动效与状态提示，让棋盘更清晰易读。
         </p>
       </div>
 
