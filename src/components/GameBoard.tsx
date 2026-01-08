@@ -1,0 +1,37 @@
+import type { CellState, GameStatus } from '../types'
+import { Cell } from './Cell'
+
+export type GameBoardProps = {
+  grid: CellState[][]
+  status: GameStatus
+  onReveal: (row: number, col: number) => void
+  onToggleMark: (row: number, col: number) => void
+}
+
+export function GameBoard({ grid, status, onReveal, onToggleMark }: GameBoardProps) {
+  const rows = grid.length
+  const cols = grid[0]?.length ?? 0
+
+  if (rows === 0 || cols === 0) {
+    return <div className="text-sm text-slate-500">网格未初始化</div>
+  }
+
+  return (
+    <div
+      className="grid gap-1 rounded-xl border border-slate-200 bg-white p-3 shadow-sm"
+      style={{ gridTemplateColumns: `repeat(${cols}, minmax(2.5rem, 1fr))` }}
+    >
+      {grid.map((row, rowIndex) =>
+        row.map((cell) => (
+          <Cell
+            key={`${cell.row}-${cell.col}`}
+            cell={cell}
+            status={status}
+            onReveal={() => onReveal(rowIndex, cell.col)}
+            onToggleMark={() => onToggleMark(rowIndex, cell.col)}
+          />
+        )),
+      )}
+    </div>
+  )
+}
