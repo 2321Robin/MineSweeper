@@ -13,3 +13,44 @@ body {
 #root {
   @apply min-h-screen;
 }
+
+@layer components {
+  .cell-hidden {
+    @apply bg-gradient-to-br from-slate-200 to-slate-300 shadow-[inset_0_1px_0_rgba(255,255,255,0.5)] transition-transform duration-150 ease-out;
+  }
+
+  .cell-hidden:hover {
+    @apply from-slate-200 to-slate-100 translate-y-[1px];
+  }
+
+  .cell-revealed {
+    @apply bg-slate-50 shadow-inner;
+    animation: cell-pop 140ms ease-out;
+  }
+
+  @keyframes cell-pop {
+    0% {
+      transform: scale(0.92);
+      opacity: 0.6;
+    }
+    100% {
+      transform: scale(1);
+      opacity: 1;
+    }
+  }
+
+  .banner-pop {
+    animation: banner-pop 200ms ease-out;
+  }
+
+  @keyframes banner-pop {
+    0% {
+      transform: translateY(6px);
+      opacity: 0;
+    }
+    100% {
+      transform: translateY(0);
+      opacity: 1;
+    }
+  }
+}

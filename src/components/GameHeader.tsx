@@ -29,10 +29,10 @@ export function GameHeader({
   return (
     <header className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
       <div className="space-y-1">
-        <p className="text-sm font-semibold uppercase tracking-wide text-slate-500">阶段 3</p>
-        <h1 className="text-2xl font-bold text-slate-900">扫雷高级交互与可访问性</h1>
+        <p className="text-sm font-semibold uppercase tracking-wide text-slate-500">阶段 4</p>
+        <h1 className="text-2xl font-bold text-slate-900">扫雷视觉与动效打磨</h1>
         <p className="text-sm text-slate-600">
-          支持快速展开、键盘操作、长按标记及状态提示，继续迭代更佳体验。
+          渐变面板、旗雷图标、翻开动效与状态反馈，提升可读性与质感。
         </p>
       </div>
 
@@ -55,7 +55,7 @@ export function GameHeader({
         </button>
       </div>
 
-      <div className="flex items-center gap-3 rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm font-semibold text-slate-800 shadow-sm">
+      <div className="flex items-center gap-3 rounded-xl border border-slate-200 bg-white/80 px-4 py-3 text-sm font-semibold text-slate-800 shadow-sm backdrop-blur">
         <span className="flex items-center gap-1">状态: {STATUS_COPY[status]}</span>
         <span className="flex items-center gap-1">剩余雷: {minesLeft}</span>
         <span className="flex items-center gap-1">计时: {elapsedSeconds}s</span>

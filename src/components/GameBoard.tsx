@@ -29,7 +29,7 @@ export function GameBoard({
 
   return (
     <div
-      className="grid gap-1 rounded-xl border border-slate-200 bg-white p-3 shadow-sm"
+      className="grid gap-1 rounded-2xl border border-slate-200 bg-gradient-to-br from-white via-slate-50 to-slate-100 p-3 shadow-md"
       style={{ gridTemplateColumns: `repeat(${cols}, minmax(2.5rem, 1fr))` }}
     >
       {grid.map((row, rowIndex) =>

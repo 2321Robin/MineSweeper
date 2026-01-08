@@ -1,4 +1,4 @@
-import { useRef } from 'react'
+import { useRef, type ReactNode } from 'react'
 import type { CellState, GameStatus } from '../types'
 
 const numberColor: Record<number, string> = {
@@ -24,17 +24,17 @@ export type CellProps = {
 
 export function Cell({ cell, status, isFocused, onReveal, onToggleMark, onChord, onFocusCell }: CellProps) {
   const isDisabled = status === 'lost' || status === 'won'
-  const content = getContent(cell)
+  const content = renderContent(cell)
   const longPressTimer = useRef<number | null>(null)
   const longPressTriggered = useRef(false)
 
   const baseClasses = [
-    'h-10 w-10 select-none text-sm font-semibold border border-slate-300 flex items-center justify-center transition-colors',
+    'h-10 w-10 select-none text-sm font-semibold border border-slate-300 flex items-center justify-center transition-colors rounded-md',
     'focus:outline-none focus:ring-2 focus:ring-offset-1 focus:ring-blue-500',
   ]
 
-  const revealedClasses = ['bg-slate-50', 'text-slate-900']
-  const hiddenClasses = ['bg-slate-200 hover:bg-slate-300 active:bg-slate-400', 'text-slate-700']
+  const revealedClasses = ['cell-revealed', 'text-slate-900']
+  const hiddenClasses = ['cell-hidden', 'text-slate-700']
 
   const colorClass = cell.isRevealed && cell.adjacentMines > 0 ? numberColor[cell.adjacentMines] : ''
 
@@ -91,14 +91,14 @@ export function Cell({ cell, status, isFocused, onReveal, onToggleMark, onChord,
   )
 }
 
-function getContent(cell: CellState): string | number {
+function renderContent(cell: CellState): ReactNode {
   if (!cell.isRevealed) {
-    if (cell.mark === 'flag') return 'F'
-    if (cell.mark === 'question') return '?'
-    return ''
+    if (cell.mark === 'flag') return <span className="text-lg">🚩</span>
+    if (cell.mark === 'question') return <span className="text-base text-slate-600">?</span>
+    return null
   }
 
-  if (cell.isMine) return '*'
+  if (cell.isMine) return <span className="text-lg">💣</span>
   if (cell.adjacentMines > 0) return cell.adjacentMines
-  return ''
+  return null
 }

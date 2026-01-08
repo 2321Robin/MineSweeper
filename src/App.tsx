@@ -115,7 +115,7 @@ function App() {
   const elapsedSeconds = Math.floor(elapsedMs / 1000)
 
   return (
-    <main className="min-h-screen bg-slate-100">
+    <main className="min-h-screen bg-gradient-to-br from-slate-100 via-slate-50 to-blue-50">
       <div className="mx-auto flex max-w-6xl flex-col gap-8 px-6 py-10">
         <GameHeader
           status={game.status}
@@ -127,7 +127,7 @@ function App() {
         />
 
         <div
-          className="rounded-2xl border border-slate-200 bg-white/60 p-3 shadow-sm outline-none"
+          className="rounded-2xl border border-slate-200 bg-white/70 p-3 shadow-md outline-none backdrop-blur"
           tabIndex={0}
           onKeyDown={handleKeyDown}
           aria-label="扫雷网格，使用箭头移动，空格/回车翻开，F 标旗"
@@ -145,7 +145,7 @@ function App() {
 
         {(game.status === 'won' || game.status === 'lost') && (
           <div
-            className={`flex items-center justify-between rounded-xl border px-4 py-3 text-sm font-semibold shadow-sm ${
+            className={`banner-pop flex items-center justify-between rounded-xl border px-4 py-3 text-sm font-semibold shadow-sm ${
               game.status === 'won'
                 ? 'border-emerald-200 bg-emerald-50 text-emerald-700'
                 : 'border-rose-200 bg-rose-50 text-rose-700'
