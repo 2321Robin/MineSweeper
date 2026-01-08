@@ -10,13 +10,11 @@
 - 代码规范：ESLint（flat config）+ Prettier，Husky pre-commit 钩子执行 `npm run lint`。
 - 常用脚本：`npm run lint` 校验，`npm run format` 格式化，`npm run dev` 本地开发。
 
-## 阶段 1：核心数据模型与逻辑
-- 定义类型/接口：`CellState`（是否雷、是否翻开、是否旗/问号、邻雷数），`GameState`（行/列/雷数、剩余旗子、状态）。
-- 实现网格生成与布雷：支持“首点安全”模式（首击后布雷，确保首格非雷）。
-- 邻雷计数计算：初始化后为每格写入 `adjacentMines`。
-- 翻格算法：单格翻开 + BFS/DFS 展开零邻雷区域。
-- 胜负判定：翻开非雷格子数达到上限判胜，踩雷判负。
-- 提供纯函数单元测试（grid 生成、展开、胜负判定）。
+## 阶段 1：核心数据模型与逻辑（已完成）
+- 类型定义：`src/types.ts` 定义 `CellState`、`GameState`、`GameConfig`、标记状态等基础结构。
+- 核心逻辑：`src/gameLogic.ts` 提供空网格构建、首击安全布雷、邻雷计数、翻格（含零格 BFS 展开）、标记循环、胜负判定。
+- 单元测试：`src/__tests__/gameLogic.test.ts` 使用 Vitest 覆盖布雷安全性、邻雷计数、连锁展开、踩雷失败、标记计数。命令：`npm test`。
+- 配置补充：`package.json` 增加 `test` 脚本，`vite.config.ts` 配置 Vitest。
 
 ## 阶段 2：基础 UI 与交互
 - 组件划分：`App`（整体状态与难度选择）、`Header`（计时器/旗子数/重置按钮）、`GameBoard`（网格）、`Cell`（单格交互）。
