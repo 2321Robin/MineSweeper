@@ -1,7 +1,9 @@
 import { type KeyboardEvent, useEffect, useMemo, useRef, useState } from 'react'
 import { GameBoard } from './components/GameBoard'
 import { GameHeader, type DifficultyKey } from './components/GameHeader'
+import { LeaderboardPanel } from './components/Leaderboard'
 import { chordReveal, createGameState, revealCell, toggleMark } from './gameLogic'
+import { loadLeaderboard, recordTime } from './leaderboard'
 import type { Coords, GameConfig, GameState } from './types'
 
 const DIFFICULTIES: Record<DifficultyKey, GameConfig> = {
@@ -13,6 +15,7 @@ const DIFFICULTIES: Record<DifficultyKey, GameConfig> = {
 function App() {
   const [difficulty, setDifficulty] = useState<DifficultyKey>('easy')
   const [game, setGame] = useState<GameState>(() => createGameState(DIFFICULTIES.easy))
+  const [leaderboard, setLeaderboard] = useState(() => loadLeaderboard())
   const startedAtRef = useRef<number | null>(null)
   const [isRunning, setIsRunning] = useState(false)
   const [elapsedMs, setElapsedMs] = useState(0)
@@ -43,9 +46,14 @@ function App() {
       }
 
       if ((next.status === 'won' || next.status === 'lost') && startedAtRef.current !== null) {
-        setElapsedMs(Date.now() - startedAtRef.current)
+        const finishedMs = Date.now() - startedAtRef.current
+        setElapsedMs(finishedMs)
         startedAtRef.current = null
         setIsRunning(false)
+        if (prev.status !== 'won' && next.status === 'won') {
+          const winSeconds = Math.max(0, Math.floor(finishedMs / 1000))
+          setLeaderboard(recordTime(difficulty, winSeconds))
+        }
       }
 
       return next
@@ -57,7 +65,27 @@ function App() {
   }
 
   const handleChord = (row: number, col: number) => {
-    setGame((prev) => chordReveal(prev, { row, col }))
+    setGame((prev) => {
+      const next = chordReveal(prev, { row, col })
+
+      if (prev.status === 'idle' && next.status === 'in-progress' && startedAtRef.current === null) {
+        startedAtRef.current = Date.now()
+        setIsRunning(true)
+      }
+
+      if ((next.status === 'won' || next.status === 'lost') && startedAtRef.current !== null) {
+        const finishedMs = Date.now() - startedAtRef.current
+        setElapsedMs(finishedMs)
+        startedAtRef.current = null
+        setIsRunning(false)
+        if (prev.status !== 'won' && next.status === 'won') {
+          const winSeconds = Math.max(0, Math.floor(finishedMs / 1000))
+          setLeaderboard(recordTime(difficulty, winSeconds))
+        }
+      }
+
+      return next
+    })
   }
 
   const handleReset = (key: DifficultyKey = difficulty) => {
@@ -144,6 +172,8 @@ function App() {
             />
           </div>
         </div>
+
+        <LeaderboardPanel leaderboard={leaderboard} />
 
         {(game.status === 'won' || game.status === 'lost') && (
           <div
