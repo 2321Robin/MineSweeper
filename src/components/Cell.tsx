@@ -98,6 +98,8 @@ function renderContent(cell: CellState): ReactNode {
   }
 
   if (cell.isMine) return <span className="text-lg">💣</span>
-  if (cell.adjacentMines > 0) return cell.adjacentMines
+  if (cell.adjacentMines > 0) {
+    return <span className={[numberColor[cell.adjacentMines], 'font-bold'].join(' ')}>{cell.adjacentMines}</span>
+  }
   return null
 }
