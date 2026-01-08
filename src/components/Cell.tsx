@@ -1,4 +1,4 @@
-import { useRef, type ReactNode } from 'react'
+import { memo, useRef, type ReactNode } from 'react'
 import type { CellState, GameStatus } from '../types'
 
 const numberColor: Record<number, string> = {
@@ -22,7 +22,7 @@ export type CellProps = {
   onFocusCell: () => void
 }
 
-export function Cell({ cell, status, isFocused, onReveal, onToggleMark, onChord, onFocusCell }: CellProps) {
+function CellComponent({ cell, status, isFocused, onReveal, onToggleMark, onChord, onFocusCell }: CellProps) {
   const isDisabled = status === 'lost' || status === 'won'
   const content = renderContent(cell)
   const longPressTimer = useRef<number | null>(null)
@@ -75,9 +75,6 @@ export function Cell({ cell, status, isFocused, onReveal, onToggleMark, onChord,
       onPointerUp={(e) => {
         if (e.button !== 0) return
         if (longPressTimer.current) window.clearTimeout(longPressTimer.current)
-        if (!longPressTriggered.current) {
-          onReveal()
-        }
       }}
       onPointerLeave={() => {
         if (longPressTimer.current) window.clearTimeout(longPressTimer.current)
@@ -90,6 +87,8 @@ export function Cell({ cell, status, isFocused, onReveal, onToggleMark, onChord,
     </button>
   )
 }
+
+export const Cell = memo(CellComponent)
 
 function renderContent(cell: CellState): ReactNode {
   if (!cell.isRevealed) {
