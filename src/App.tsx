@@ -4,7 +4,7 @@ import { GameHeader, type DifficultyKey } from './components/GameHeader'
 import { LeaderboardPanel } from './components/Leaderboard'
 import { chordReveal, createGameState, revealCell, toggleMark } from './gameLogic'
 import { loadLeaderboard, recordTime } from './leaderboard'
-import type { Coords, GameConfig, GameState } from './types'
+import type { Coords, GameConfig, GameState, ThemeKey } from './types'
 
 const PRESET_CONFIGS: Record<Exclude<DifficultyKey, 'custom'>, GameConfig> = {
   easy: { rows: 9, cols: 9, mines: 10, firstClickSafe: true },
@@ -21,6 +21,11 @@ const DEFAULT_CUSTOM_CONFIG: GameConfig = { rows: 12, cols: 12, mines: 25, first
 
 function App() {
   const [difficulty, setDifficulty] = useState<DifficultyKey>('easy')
+  const [theme, setTheme] = useState<ThemeKey>(() => {
+    const saved = typeof window !== 'undefined' ? window.localStorage.getItem('minesweeper:theme') : null
+    if (saved === 'light' || saved === 'dark' || saved === 'retro' || saved === 'accessible') return saved
+    return 'light'
+  })
   const [customConfig, setCustomConfig] = useState<GameConfig>(DEFAULT_CUSTOM_CONFIG)
   const [customInput, setCustomInput] = useState({
     rows: String(DEFAULT_CUSTOM_CONFIG.rows),
@@ -49,6 +54,13 @@ function App() {
 
     return () => window.clearInterval(id)
   }, [isRunning])
+
+  useEffect(() => {
+    document.documentElement.setAttribute('data-theme', theme)
+    if (typeof window !== 'undefined') {
+      window.localStorage.setItem('minesweeper:theme', theme)
+    }
+  }, [theme])
 
   const clampNumber = (value: number, min: number, max: number): number => {
     if (!Number.isFinite(value)) return min
@@ -245,8 +257,8 @@ function App() {
   const elapsedSeconds = Math.floor(elapsedMs / 1000)
 
   return (
-    <main className="min-h-screen bg-gradient-to-br from-slate-100 via-slate-50 to-blue-50">
-      <div className="mx-auto flex max-w-screen-2xl flex-col gap-8 px-6 py-10">
+    <main className="min-h-screen page-bg">
+      <div className="mx-auto flex max-w-screen-2xl flex-col gap-8 px-6 py-10 text-theme-primary">
         <GameHeader
           status={game.status}
           minesLeft={minesLeft}
@@ -257,12 +269,14 @@ function App() {
           customError={customError}
           customLimits={CUSTOM_LIMITS}
           onCustomConfigChange={handleCustomConfigChange}
+          theme={theme}
+          onThemeChange={setTheme}
           onDifficultyChange={(key) => handleReset(key)}
           onReset={() => handleReset(difficulty)}
         />
 
         <div
-          className="mx-auto flex max-w-full justify-center overflow-auto rounded-2xl border border-slate-200 bg-white/70 p-3 shadow-md outline-none backdrop-blur"
+          className="panel mx-auto flex max-w-full justify-center overflow-auto rounded-2xl p-3 outline-none"
           tabIndex={0}
           onKeyDown={handleKeyDown}
           aria-label="扫雷网格，使用箭头移动，空格/回车翻开，F 标旗"
@@ -276,6 +290,7 @@ function App() {
               onChord={handleChord}
               focused={focused}
               onFocusChange={setFocused}
+              theme={theme}
             />
           </div>
         </div>

@@ -31,3 +31,5 @@ export type Coords = {
   row: number
   col: number
 }
+
+export type ThemeKey = 'light' | 'dark' | 'retro' | 'accessible'

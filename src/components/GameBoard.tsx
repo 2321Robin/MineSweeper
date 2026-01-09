@@ -1,4 +1,4 @@
-import type { CellState, Coords, GameStatus } from '../types'
+import type { CellState, Coords, GameStatus, ThemeKey } from '../types'
 import { Cell } from './Cell'
 
 export type GameBoardProps = {
@@ -9,6 +9,7 @@ export type GameBoardProps = {
   onChord: (row: number, col: number) => void
   focused: Coords
   onFocusChange: (coords: Coords) => void
+  theme: ThemeKey
 }
 
 export function GameBoard({
@@ -19,6 +20,7 @@ export function GameBoard({
   onChord,
   focused,
   onFocusChange,
+  theme,
 }: GameBoardProps) {
   const rows = grid.length
   const cols = grid[0]?.length ?? 0
@@ -30,10 +32,7 @@ export function GameBoard({
 
   const delayStep = 200 // ms per diagonal step for loss cascade
   return (
-    <div
-      className="grid w-max gap-1 rounded-2xl border border-slate-200 bg-gradient-to-br from-white via-slate-50 to-slate-100 p-3 shadow-md"
-      style={{ gridTemplateColumns: `repeat(${cols}, 2.5rem)` }}
-    >
+    <div className="board-surface" style={{ gridTemplateColumns: `repeat(${cols}, 2.5rem)` }}>
       {grid.map((row, rowIndex) =>
         row.map((cell) => (
           <Cell
@@ -48,6 +47,7 @@ export function GameBoard({
             revealDelayMs={isLoss && !cell.isRevealed ? (rowIndex + cell.col) * delayStep : undefined}
             lossCascade={isLoss && !cell.isRevealed}
             forceContentReveal={isLoss}
+            theme={theme}
           />
         )),
       )}

@@ -1,15 +1,47 @@
 import { memo, useRef, type ReactNode } from 'react'
-import type { CellState, GameStatus } from '../types'
+import type { CellState, GameStatus, ThemeKey } from '../types'
 
-const numberColor: Record<number, string> = {
-  1: 'text-blue-600',
-  2: 'text-green-600',
-  3: 'text-red-600',
-  4: 'text-indigo-700',
-  5: 'text-amber-700',
-  6: 'text-teal-700',
-  7: 'text-slate-900',
-  8: 'text-slate-800',
+const numberColor: Record<ThemeKey, Record<number, string>> = {
+  light: {
+    1: 'text-blue-600',
+    2: 'text-green-600',
+    3: 'text-red-600',
+    4: 'text-indigo-700',
+    5: 'text-amber-700',
+    6: 'text-teal-700',
+    7: 'text-slate-900',
+    8: 'text-slate-800',
+  },
+  dark: {
+    1: 'text-sky-300',
+    2: 'text-emerald-300',
+    3: 'text-rose-300',
+    4: 'text-indigo-300',
+    5: 'text-amber-300',
+    6: 'text-teal-200',
+    7: 'text-slate-100',
+    8: 'text-slate-200',
+  },
+  retro: {
+    1: 'text-emerald-700',
+    2: 'text-lime-700',
+    3: 'text-amber-700',
+    4: 'text-emerald-900',
+    5: 'text-orange-700',
+    6: 'text-amber-900',
+    7: 'text-stone-900',
+    8: 'text-stone-800',
+  },
+  accessible: {
+    1: 'text-blue-700',
+    2: 'text-emerald-700',
+    3: 'text-red-700',
+    4: 'text-purple-700',
+    5: 'text-orange-700',
+    6: 'text-teal-800',
+    7: 'text-black',
+    8: 'text-gray-900',
+  },
 }
 
 export type CellProps = {
@@ -20,28 +52,40 @@ export type CellProps = {
   onToggleMark: () => void
   onChord: () => void
   onFocusCell: () => void
+  theme: ThemeKey
   revealDelayMs?: number
   lossCascade?: boolean
   forceContentReveal?: boolean
 }
 
-function CellComponent({ cell, status, isFocused, onReveal, onToggleMark, onChord, onFocusCell, revealDelayMs, lossCascade, forceContentReveal }: CellProps) {
+function CellComponent({
+  cell,
+  status,
+  isFocused,
+  onReveal,
+  onToggleMark,
+  onChord,
+  onFocusCell,
+  revealDelayMs,
+  lossCascade,
+  forceContentReveal,
+  theme,
+}: CellProps) {
   const isDisabled = status === 'lost' || status === 'won'
   const shouldRevealContent = cell.isRevealed || forceContentReveal
   const showContent = shouldRevealContent || cell.mark !== 'none'
-  const content = showContent ? renderContent(cell, shouldRevealContent) : null
+  const content = showContent ? renderContent(cell, shouldRevealContent, theme) : null
   const longPressTimer = useRef<number | null>(null)
   const longPressTriggered = useRef(false)
 
   const baseClasses = [
-    'h-10 w-10 select-none text-sm font-semibold border border-slate-300 flex items-center justify-center transition-colors rounded-md',
-    'focus:outline-none focus:ring-2 focus:ring-offset-1 focus:ring-blue-500',
+    'cell-base h-10 w-10 select-none text-sm font-semibold flex items-center justify-center transition-colors rounded-md focusable',
   ]
 
-  const revealedClasses = ['cell-revealed', 'text-slate-900']
-  const hiddenClasses = ['cell-hidden', 'text-slate-700']
+  const revealedClasses = ['cell-revealed']
+  const hiddenClasses = ['cell-hidden']
 
-  const colorClass = cell.isRevealed && cell.adjacentMines > 0 ? numberColor[cell.adjacentMines] : ''
+  const colorClass = cell.isRevealed && cell.adjacentMines > 0 ? numberColor[theme][cell.adjacentMines] : ''
 
   return (
     <button
@@ -52,14 +96,14 @@ function CellComponent({ cell, status, isFocused, onReveal, onToggleMark, onChor
         lossCascade ? 'loss-bg-cascade' : '',
         colorClass,
         isDisabled ? 'cursor-not-allowed opacity-80' : 'cursor-pointer',
-        isFocused ? 'ring-2 ring-blue-500 ring-offset-1' : '',
+        isFocused ? 'cell-focused' : '',
       ].join(' ')}
       style={
         lossCascade && revealDelayMs !== undefined
-          ? {
+          ? ({
               '--loss-delay': `${revealDelayMs}ms`,
               '--loss-duration': '520ms',
-            } satisfies Record<string, string>
+            } as Record<string, string>)
           : undefined
       }
       onClick={() => {
@@ -104,16 +148,16 @@ function CellComponent({ cell, status, isFocused, onReveal, onToggleMark, onChor
 
 export const Cell = memo(CellComponent)
 
-function renderContent(cell: CellState, forceReveal = false): ReactNode {
+function renderContent(cell: CellState, forceReveal = false, theme: ThemeKey): ReactNode {
   if (!cell.isRevealed && !forceReveal) {
     if (cell.mark === 'flag') return <span className="text-lg">🚩</span>
-    if (cell.mark === 'question') return <span className="text-base text-slate-600">?</span>
+    if (cell.mark === 'question') return <span className="text-base text-theme-secondary">?</span>
     return null
   }
 
   if (cell.isMine) return <span className="text-lg">💣</span>
   if (cell.adjacentMines > 0) {
-    return <span className={[numberColor[cell.adjacentMines], 'font-bold'].join(' ')}>{cell.adjacentMines}</span>
+    return <span className={[numberColor[theme][cell.adjacentMines], 'font-bold'].join(' ')}>{cell.adjacentMines}</span>
   }
   return null
 }
