@@ -13,6 +13,7 @@ const emptyBoard: Leaderboard = {
   easy: [],
   medium: [],
   hard: [],
+  custom: [],
 }
 
 function readStorage(): Leaderboard {
@@ -25,6 +26,7 @@ function readStorage(): Leaderboard {
       easy: parsed.easy ?? [],
       medium: parsed.medium ?? [],
       hard: parsed.hard ?? [],
+      custom: parsed.custom ?? [],
     }
   } catch {
     return { ...emptyBoard }
@@ -42,6 +44,7 @@ export function loadLeaderboard(): Leaderboard {
 
 export function recordTime(difficulty: DifficultyKey, time: number): Leaderboard {
   const current = readStorage()
+  if (difficulty === 'custom') return current
   const now = new Date().toISOString()
   const nextEntries = [...(current[difficulty] ?? []), { time, recordedAt: now }]
     .sort((a, b) => a.time - b.time)
@@ -51,6 +54,7 @@ export function recordTime(difficulty: DifficultyKey, time: number): Leaderboard
     easy: difficulty === 'easy' ? nextEntries : current.easy ?? [],
     medium: difficulty === 'medium' ? nextEntries : current.medium ?? [],
     hard: difficulty === 'hard' ? nextEntries : current.hard ?? [],
+    custom: current.custom ?? [],
   }
 
   writeStorage(next)

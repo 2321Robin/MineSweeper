@@ -5,6 +5,7 @@ const LABEL: Record<DifficultyKey, string> = {
   easy: '初级',
   medium: '中级',
   hard: '高级',
+  custom: '自定义',
 }
 
 function formatTime(seconds: number): string {
