@@ -119,6 +119,14 @@ body {
     border: 1px solid var(--panel-border);
     background: var(--panel-muted);
     box-shadow: var(--panel-shadow);
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  /* Ensure descendants (gaps/spans) also ignore text selection when double-clicking */
+  .board-surface * {
+    user-select: none;
+    -webkit-user-select: none;
   }
 
   .input-select,

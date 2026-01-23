@@ -32,7 +32,13 @@ export function GameBoard({
 
   const delayStep = 200 // ms per diagonal step for loss cascade
   return (
-    <div className="board-surface" style={{ gridTemplateColumns: `repeat(${cols}, 2.5rem)` }}>
+    <div
+      className="board-surface"
+      style={{ gridTemplateColumns: `repeat(${cols}, 2.5rem)` }}
+      onContextMenu={(e) => e.preventDefault()}
+      onDoubleClick={(e) => e.preventDefault()}
+      onSelectStart={(e) => e.preventDefault()}
+    >
       {grid.map((row, rowIndex) =>
         row.map((cell) => (
           <Cell
